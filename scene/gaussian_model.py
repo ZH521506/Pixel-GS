@@ -351,7 +351,12 @@ class GaussianModel:
         # Extract points that satisfy the gradient condition
         padded_grad = torch.zeros((n_init_points), device="cuda")
         padded_grad[:grads.shape[0]] = grads.squeeze()
-        selected_pts_mask = torch.where(padded_grad >= grad_threshold, True, False)
+        if isinstance(grad_threshold, torch.Tensor):
+            padded_threshold = torch.full((n_init_points,), float('inf'), device="cuda")
+            padded_threshold[:grad_threshold.shape[0]] = grad_threshold
+        else:
+            padded_threshold = grad_threshold
+        selected_pts_mask = torch.where(padded_grad >= padded_threshold, True, False)
         selected_pts_mask = torch.logical_and(selected_pts_mask,
                                               torch.max(self.get_scaling, dim=1).values > self.percent_dense*scene_extent)
 
@@ -390,8 +395,32 @@ class GaussianModel:
         grads = self.xyz_gradient_accum / self.denom
         grads[grads.isnan()] = 0.0
 
-        self.densify_and_clone(grads, max_grad, extent)
-        self.densify_and_split(grads, max_grad, extent)
+        n_gaussians = grads.shape[0]
+
+        # === Improvement 2: Multi-view consistency gate ===
+        # Gaussians with too few pixel contributions likely come from a single-view
+        # activation and cause floaters. Gate them out of densification.
+        min_pixel_contrib = 2
+        valid_grad_mask = (self.denom.squeeze() >= min_pixel_contrib)
+        gated_grads = grads.clone()
+        gated_grads[~valid_grad_mask] = 0.0
+
+        # === Improvement 1: Adaptive threshold based on local density ===
+        # In sparse SfM regions, lower the densification threshold to recover details.
+        # In dense regions, raise it to avoid over-densification and floaters.
+        if n_gaussians >= 3:  # Adaptive density threshold
+            from simple_knn._C import distCUDA2
+            xyz_float = self.get_xyz.float()
+            nn_dist = torch.sqrt(torch.clamp_min(distCUDA2(xyz_float), 0.0000001))
+            density = 1.0 / (nn_dist + 1e-6)
+            density = density / (density.max() + 1e-6)
+            adaptive_factor = torch.clamp(1.2 - 0.5 * density, 0.7, 1.2)
+            adaptive_max_grad = max_grad * adaptive_factor
+        else:
+            adaptive_max_grad = max_grad
+
+        self.densify_and_clone(gated_grads, adaptive_max_grad, extent)
+        self.densify_and_split(gated_grads, adaptive_max_grad, extent)
 
         prune_mask = (self.get_opacity < min_opacity).squeeze()
         if max_screen_size:
