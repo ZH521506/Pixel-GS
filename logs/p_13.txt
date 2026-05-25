@@ -1,0 +1,36 @@
+Pixel-GS 13
+22.69dB 8.20dB 23.88dB 24.29dB
+25.61dB 20.35dB 26.42dB 28.25dB
+2105..3055ddBB 2110..2385ddBB 2200..3553ddBB 2202..3165ddBB
+19.37dB 13.09dB 20.09dB 21.93dB
+(a)3DGS∗ (b)Pixel-awareGradient (c)ScaledGradientField (d)CompleteModel
+Fig.4: Qualitative results of the ablation study. The PSNR↑ results are shown
+on the corresponding images.
+Table 3: Ablation study.Themetricsarederivedfromtheaveragevaluesacrossall
+scenes of the Mip-NeRF 360 and Tanks & Temples datasets, respectively.
+Mip-NeRF360 Tanks&Temples
+Method PSNR↑SSIM↑LPIPS↓PSNR↑SSIM↑LPIPS↓
+3DGS∗ [21] 27.71 0.826 0.202 24.23 0.844 0.194
+Pixel-awareGradient 27.74 0.833 0.176 21.80 0.791 0.239
+ScaledGradientField 27.72 0.825 0.202 24.34 0.843 0.198
+CompleteModel 27.88 0.834 0.176 24.38 0.850 0.178
+Table4:Impactofloweringτ .Weshowthecorrespondingqualityandefficiency
+pos
+metrics when lowering the threshold τ of point growth for 3DGS∗ and our method.
+pos
+Dataset Strategy PSNR↑SSIM↑LPIPS↓ Train FPSMemory
+3DGS∗(τpos=2e−4) 27.71 0.826 0.202 25m40s 126 0.72GB
+Mip-NeRF360 3DGS∗(τpos=1.28e−4) 27.83 0.833 0.181 43m23s 90 1.4GB
+Ours(τpos=2e−4) 27.88 0.834 0.176 41m25s 89 1.2GB
+3DGS∗(τpos=2e−4) 24.19 0.844 0.194 16m3s 135 0.41GB
+Tanks&Temples 3DGS∗(τpos=1e−4) 23.86 0.842 0.187 27m59s 87 0.94GB
+Ours(τpos=2e−4) 24.38 0.850 0.178 26m36s 92 0.84GB
+growth of more points. To verify this, we experimented on the Mip-NeRF 360
+and Tanks & Temples datasets by lowering the threshold τ from 2e−4 to
+pos
+1.28e−4 for 3DGS to make the final optimized number of points comparable to
+ours.FromTable4,wecanseethatloweringthethresholdτ for3DGSsignif-
+pos
+icantly increases the memory consumption and decreases the rendering speed,
+while still falling behind ours in terms of reconstruction quality. As can be seen
+from the qualitative comparison in Figure 1, this is because the point cloud

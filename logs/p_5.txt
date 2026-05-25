@@ -1,0 +1,52 @@
+Pixel-GS 5
+resources, e.g. depths and normals, and can directly grow points in areas with
+insufficient initializing points, reducing blurring and needle-like artifacts.
+Floater artifacts. Most radiance field scene representation methods encounter
+floater artifacts, which predominantly appear near the camera and are more
+severewithsparseinputviews.Somepapers[9,44]addressfloatersbyintroducing
+depth priors. NeRFshop [19] proposes an editing method to remove floaters.
+Mip-NeRF360[3]introducesadistortionlossbyaddingapriorthatthedensity
+distribution along each ray is unimodal, effectively reducing floaters near the
+camera. NeRF in the Dark [34] suggests a variance loss of weights to decrease
+floaters. FreeNeRF [52] introduces a penalty term for the density of points close
+tothecameraasalosstoreducefloatersnearthecamera.Mostofthesemethods
+suppress floaters by incorporating priors through loss or editing methods, while
+“Floaters No More” [40] attempts to explore the fundamental reason for the
+occurrence of floaters and points out that floaters primarily arise because, for
+two regions of the same volume and shape, the number of pixels involved in the
+computation is proportional to the inverse square of each region’s distance from
+the camera. Under the same learning rate, areas close to the camera rapidly
+complete optimization and, after optimization, block the optimization of areas
+behind them, leading to an increased likelihood of floaters near the camera.
+Our method is inspired by this analysis and deals with floaters by a simple yet
+effective strategy, i.e., scaling the gradient field by the distance to the camera.
+3 Method
+We first review the point cloud growth condition of “Adaptive density control”
+in 3DGS. Then, we propose a method for calculating the average gradient mag-
+nitudeinthepointcloudgrowthconditionfromapixelperspective,significantly
+enhancing the reconstruction capability in areas with insufficient initial points.
+Finally, we show that by scaling the spatial gradient field that controls point
+growth, floaters near the input cameras can be significantly suppressed.
+3.1 Preliminaries
+In 3D Gaussian Splatting, Gaussian i under viewpoint k generates a 2D covari-
+(cid:18) ai,k bi,k(cid:19)
+ance matrix Σi,k = , and the corresponding influence range radius
+2D bi,k ci,k
+Ri can be determined by:
+k
+ (cid:115) 
+ai,k+ci,k (cid:18) ai,k+ci,k(cid:19)2 (cid:16) (cid:17)
+R
+k
+i =3×
+2
++
+2
+− ai,kci,k−(bi,k)2 , (1)
+which covers 99% of the probability in the Gaussian distribution. For Gaus-
+sian i, under viewpoint k, the coordinates in the camera coordinate system are
+(cid:0) µi,k,µi,k,µi,k(cid:1)
+, and in the pixel coordinate system, they are
+(cid:0) µi,k,µi,k,µi,k(cid:1)
+.
+c,x c,y c,z p,x p,y p,z

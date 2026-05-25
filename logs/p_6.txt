@@ -1,0 +1,64 @@
+6 Z. Zhang et al.
+W
+H clone split
+g i g i f
+(cid:80)∥gi∥
+>τ
+(cid:80)pi·f(∥gi∥)
+>τ
+depth
+(cid:80)1 pos (cid:80)pi pos
+Fig.2: Pipeline of Pixel-GS. p represents the number of pixels participating in
+i
+the calculation for the Gaussian from this viewpoint, and g represents the gradient
+i
+of the Gaussian’s NDC coordinates. We changed the condition for deciding whether a
+Gaussian should split or clone from the left to the right side.
+With the image width being W pixels and the height H pixels, Gaussian i par-
+ticipates in the calculation for viewpoint k when it simultaneously satisfies the
+following six conditions:
+
+Ri >0,µi,k >0.2,
+ k c,z
+−Ri −0.5<µi,k <Ri +W −0.5, (2)
+k p,x k
+−Ri −0.5<µi,k <Ri +H −0.5.
+k p,y k
+In3DGaussianSplatting,whetherapointissplitorclonedisdeterminedby
+theaveragemagnitudeofthegradientoftheNDCcoordinatesfortheviewpoints
+in which the Gaussian participates in the calculation. Specifically, for Gaussian
+i under viewpoint k, the NDC coordinate is (µi,k ,µi,k ,µi,k ), and the loss
+ndc,x ndc,y ndc,z
+underviewpointkisL .During“AdaptiveDensityControl” every100iterations,
+k
+Gaussian i participates in the calculation for Mi viewpoints. The threshold τ
+pos
+is set to 0.0002 in 3D Gaussian Splatting. When Gaussian satisfies
+(cid:115)
+(cid:18) (cid:19)2 (cid:18) (cid:19)2
+(cid:80)Mi ∂Lk + ∂Lk
+k=1 ∂µi,k ∂µi,k
+ndc,x ndc,y
+>τ , (3)
+Mi pos
+it is transformed into two Gaussians.
+3.2 Pixel-aware Gradient
+Althoughthecurrentcriteriausedtodecidewhetherapointshouldsplitorclone
+are sufficient for appropriately distributing Gaussians in most areas, artifacts
+tend to occur in regions where initial points are sparse. In 3DGS, the lengths of
+the three axes of the ellipsoid corresponding to Gaussian i are initialized using
+the values calculated by:
+(cid:115)
+(cid:0)
+di
+(cid:1)2
++
+(cid:0)
+di
+(cid:1)2
++
+(cid:0)
+di
+(cid:1)2
+ri = 1 2 3 , (4)
+3

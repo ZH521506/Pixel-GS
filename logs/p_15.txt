@@ -1,0 +1,37 @@
+Pixel-GS 15
+while avoiding unnecessary growth in areas with enough points. We also intro-
+duceasimpleyeteffectivestrategytodealwithfloaters,i.e.,scalingthegradient
+fieldbythedistancetothecamera.Extensiveexperimentsdemonstratethatour
+method significantly reduces blurring and needle-like artifacts and effectively
+suppresses floaters, achieving state-of-the-art performance in terms of rendering
+quality. Meanwhile, although our method consumes slightly more memory con-
+sumption, the increased points are mainly distributed in areas with insufficient
+initializing points, which are necessary for high-quality reconstruction, and our
+method still maintains real-time rendering speed. Finally, our method is more
+robust to the number of initialization points, thanks to our effective pixel-aware
+gradient and scaled gradient field.
+A Additional Results
+Tables5,6,7,8,9and10breakdowntheresultsofTables1,2,and3intometrics
+for each scene. Our method consistently enhances scene modeling instructions
+in the vast majority of scenarios, especially in terms of improving the LPIPS
+index for scene modeling. Notably, LPIPS is more reflective of the human eye’s
+perception of images compared to PSNR and SSIM. Additionally, we strongly
+suggest that readers watch the videos on the project page for a more direct
+understanding of how our approach surpasses 3DGS.
+In Figure 6, we showcase the comparative results of Ground Truth, 3DGS
+with varying point cloud growth thresholds, and Pixel-GS (Ours). The top and
+bottom rows correspond respectively to the rendering results and the point
+clouds that produced these results, along with the SFM point clouds obtained
+through COLMAP. The rendering quality (in terms of LPIPS ↓) and memory
+consumptionaredisplayedinthetoprightcorneroftheimage.Throughthecom-
+parison of the metrics in the top-right corners of (c) and (d), Pixel-GS achieves
+better reconstruction results with fewer points and significantly enhances the
+reconstructioncapabilityinareaswithinsufficientinitialSFMpoints.Itisnote-
+worthythatthepointsgrownbyPixel-GSaremoreuniformlydistributed,while
+most of the points grown by 3DGS with a reduced threshold are still located in
+denserareasofthepointcloud,whichdonotsignificantlyenhancetherendering
+quality. The improvement in rendering performance for 3DGS with a reduced
+threshold, compared to 3DGS with the original threshold, often comes from ad-
+ditional points grown at the edges of dense point cloud areas. These points can
+enhance the modeling capability in the surrounding areas where the point cloud
+is sparser.

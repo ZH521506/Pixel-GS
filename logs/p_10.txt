@@ -1,0 +1,46 @@
+10 Z. Zhang et al.
+in the field of 3D reconstruction. They contain both bounded indoor scenes
+and unbounded outdoor scenes, allowing for a comprehensive evaluation of our
+method’s performance.
+Evaluation metrics. We assess the quality of reconstruction through PSNR↑,
+SSIM↑[47],andLPIPS↓[60].Amongthem,PSNRreflectspixel-awareerrorsbut
+does not quite correspond to human visual perception as it treats all errors as
+noise without distinguishing between structural and non-structural distortions.
+SSIM accounts for structural transformations in luminance, contrast, and struc-
+ture,thusmorecloselymirroringhumanperceptionofimagequality.LPIPSuses
+apre-traineddeepneuralnetworktoextractfeaturesandmeasuresthehigh-level
+semanticdifferencesbetweenimages,offeringasimilaritythatisclosertohuman
+perceptual assessment compared to PSNR and SSIM.
+Implementation details. Our method only requires minor modifications to
+the original code of 3DGS, so it is compatible with almost all subsequent works
+on 3DGS. We use the default parameters of 3DGS to ensure consistency with
+the original implementation, including maintaining the same threshold τ for
+pos
+splittingandcloningpointsasintheoriginal3DGS.Forallscenes,wesetacon-
+stantγ valueinEq.10as0.37whichisobtainedthroughexperimentations.
+depth
+All experiments were conducted on one RTX 3090 GPU with 24GB memory.
+4.2 Main Results
+We select several representative methods for comparison, including the NeRF
+methods, e.g., Plenoxels [13], INGP [37], and Mip-NeRF 360 [3], and the 3DGS
+method [21]. We used the official implementation for all of the compared meth-
+ods, and the same training/testing split as Mip-NeRF 360, selecting one out of
+every eight photos for testing.
+Quantitative results. The quantitative results (PSNR, SSIM, and LPIPS) on
+the Mip-NeRF 360 and Tanks & Temples datasets are presented in Tables 1
+and 2, respectively. We also provide the results of three challenging scenes for
+eachdatasetformoredetailedinformation.Here,weretrainedthe3DGS(noted
+as3DGS∗)asdoingsoyieldsabetterperformancethantheoriginal3DGS(noted
+as 3DGS). We can see that our method consistently outperforms all the other
+methods, especially in terms of the LPIPS metric, while maintaining real-time
+renderingspeed(tobediscussedlater).Besides,comparedto3DGS,ourmethod
+shows significant improvements in the three challenging scenes in both datasets
+and achieves better performance over the entire dataset. It quantitatively vali-
+datestheeffectivenessofourmethodinimprovingthequalityofreconstruction.
+Qualitative results.InFigures1and3,weshowcasethecomparisonsbetween
+ourmethodand3DGS∗.Wecanseeourapproachsignificantlyreducestheblur-
+ring and needle-like artifacts, e.g. the region of the flowers in the second row
+and the blow-up region in the last row, compared against the 3DGS∗. These re-
+gionsareinitializedwithinsufficientpointsfromSfM,andourmethodeffectively
+grows points in these areas, leading to a more accurate and detailed reconstruc-
+tion. Please refer to the supplemental materials for the point cloud comparison.

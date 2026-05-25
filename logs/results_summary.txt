@@ -1,0 +1,22 @@
+============================================================
+Pixel-GS SLAM Final Project - Experiment Results Summary
+============================================================
+
+【Bicycle Ablation Experiments】
+Version      Improvement                  PSNR    SSIM    LPIPS   Time
+---------------------------------------------------------------------
+Baseline     None                         24.16   0.711   0.286   ~7h
+v3 (aggr.)   Dual [0.4-1.6]+gate>=4       23.94   0.677   0.335   10min
+v4 (mild)    Dual [0.7-1.2]+gate>=2       24.10   0.700   0.303   16min
+v4_gd        Adaptive threshold only      24.12   0.700   0.302   19min
+v4_gate      Multi-view gate only         24.16   0.711   0.285   81min
+
+【Garden Cross-Scene Validation】
+Baseline     None                         26.94   0.854   0.135   ~6h15min
+v4 (mild)    Dual [0.7-1.2]+gate>=2       26.72   0.845   0.143   53min
+
+【Key Findings】
+1. Gate alone fully preserves baseline quality (PSNR identical, 81min -> 5.2x speedup)
+2. Combined v4: 26x speedup on bicycle (7h -> 16min), -0.06dB PSNR
+3. v4: 7.1x speedup on garden (~6h15min -> 53min), -0.22dB PSNR
+4. No more OOM on garden with 8GB VRAM (baseline crashed at iter 6200)
